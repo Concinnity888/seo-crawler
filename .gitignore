@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.vitest/
+
+# секреты и локальные настройки
+.env
+.env.*
+!.env.example
+
+.DS_Store
+*.log
