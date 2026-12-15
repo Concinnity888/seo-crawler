@@ -21,11 +21,13 @@ function readHost(raw: string | undefined): string {
     return DEFAULT_HOST;
   }
 
-  if (raw.trim() === '') {
+  const host = raw.trim();
+
+  if (host === '') {
     throw new Error('Invalid HOST: value must not be empty');
   }
 
-  return raw;
+  return host;
 }
 
 const app = buildApp();
