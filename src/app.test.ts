@@ -3,7 +3,7 @@ import { buildApp } from './app.js';
 
 let app: ReturnType<typeof buildApp>;
 
-beforeEach(async () => {
+beforeEach(() => {
   app = buildApp({
     logger: false,
   });
