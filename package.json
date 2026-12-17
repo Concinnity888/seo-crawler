@@ -16,8 +16,11 @@
     "node": "^26.15.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
     "typescript": "~6.0",
+    "typescript-eslint": "^8.76.0",
     "vitest": "^5.1.2"
   },
   "dependencies": {
