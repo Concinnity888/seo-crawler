@@ -25,3 +25,34 @@ test('GET /not-found returns 404 for an unknown route', async () => {
 
   expect(res.statusCode).toBe(404);
 });
+
+test('POST /sites returns 201 and the created site for a valid URL', async () => {
+  const res = await app.inject({
+    method: 'POST',
+    url: '/sites',
+    payload: {
+      url: 'https://example.com',
+    },
+  });
+
+  expect(res.statusCode).toBe(201);
+  expect(res.json()).toEqual({
+    id: expect.any(String) as string,
+    url: 'https://example.com',
+  });
+});
+
+test.each([
+  { condition: 'url is missing', payload: {} },
+  { condition: 'url is not a string', payload: { url: 123 } },
+  { condition: 'url is not a valid URL', payload: { url: 'example.com' } },
+  { condition: 'url protocol is not http or https', payload: { url: 'ftp://example.com' } },
+])('POST /sites returns 400 when $condition', async ({ payload }) => {
+  const res = await app.inject({
+    method: 'POST',
+    url: '/sites',
+    payload,
+  });
+
+  expect(res.statusCode).toBe(400);
+});
