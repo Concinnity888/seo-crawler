@@ -41,3 +41,26 @@ try {
   app.log.error(err);
   process.exit(1);
 }
+
+async function shutdown(signal: NodeJS.Signals): Promise<void> {
+  app.log.info({ signal }, 'Shutdown signal received');
+
+  try {
+    await app.close();
+    app.log.info('Server closed gracefully');
+    process.exit(0);
+  } catch (err) {
+    app.log.error(err, 'Error during shutdown');
+    process.exit(1);
+  }
+}
+
+let isShuttingDown = false;
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(signal, () => {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
+    void shutdown(signal);
+  });
+}
