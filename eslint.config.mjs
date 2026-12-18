@@ -17,7 +17,14 @@ export default defineConfig([
     },
   },
   {
-    files: ["**/*.{js,mjs}"],
+    files: ['**/*.{js,mjs}'],
     extends: [tseslint.configs.disableTypeChecked],
+  },
+  {
+    files: ['src/**/in-memory-*.ts'],
+    rules: {
+      // In-memory repositories implement an async interface but have nothing to await
+      '@typescript-eslint/require-await': 'off',
+    },
   },
 ]);
