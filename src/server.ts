@@ -1,4 +1,6 @@
 import { buildApp } from './app.js';
+import { InMemorySiteRepository } from './sites/in-memory-site-repository.js';
+import { SiteService } from './sites/site-service.js';
 
 const DEFAULT_PORT = 3000;
 const DEFAULT_HOST = '127.0.0.1';
@@ -30,7 +32,9 @@ function readHost(raw: string | undefined): string {
   return host;
 }
 
-const app = buildApp();
+const repo = new InMemorySiteRepository();
+const siteService = new SiteService(repo);
+const app = buildApp({ siteService });
 
 try {
   await app.listen({
