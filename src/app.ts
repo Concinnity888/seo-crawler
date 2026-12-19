@@ -1,7 +1,13 @@
 import Fastify, { type FastifyServerOptions, type FastifyInstance } from 'fastify';
-import { randomUUID } from 'node:crypto';
+import type { SiteService } from './sites/site-service.js';
+import { DuplicateSiteError } from './sites/errors.js';
 
-export function buildApp(options: FastifyServerOptions = {}): FastifyInstance {
+interface AppDependencies {
+  siteService: SiteService;
+}
+
+export function buildApp(deps: AppDependencies, options: FastifyServerOptions = {}): FastifyInstance {
+  const { siteService } = deps;
   const app = Fastify({
     logger: true,
     ...options,
@@ -25,10 +31,20 @@ export function buildApp(options: FastifyServerOptions = {}): FastifyInstance {
         }
       },
     },
-  }, (request, reply) => {
-    const id = randomUUID();
+  }, async (request, reply) => {
+    const url = request.body.url;
 
-    return reply.code(201).send({ id, url: request.body.url });
+    try {
+      const site = await siteService.addSite(url);
+
+      return reply.code(201).send(site);
+    } catch (error) {
+      if (error instanceof DuplicateSiteError) {
+        return reply.code(409).send({ message: error.message });
+      }
+
+      throw error;
+    }
   });
 
   return app;
