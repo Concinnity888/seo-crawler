@@ -5,12 +5,14 @@
 > **Статус:** ранняя стадия. Готов каркас приложения (Fastify, TypeScript strict,
 > тесты, линтер), `GET /health`, корректная остановка сервера, `POST /sites`
 > с валидацией URL и ответом `409` на дубликат, слои (маршрут, сервис,
-> репозиторий в памяти). Сайты хранятся только в памяти, сам краулер не
-> реализован.
+> репозиторий в памяти). Сайты по-прежнему хранятся в памяти, сам краулер не
+> реализован. Рядом подготовлена база: MySQL в Docker Compose и скрипт
+> проверки подключения. Сервер к базе пока не подключён.
 
 ## Требования
 
 - Node.js `^26.15.0` (версия указана в `.nvmrc`)
+- Docker с Compose (для MySQL)
 
 ```bash
 nvm install
@@ -67,8 +69,34 @@ curl -i -X POST localhost:3000/sites \
 |---|---|---|
 | `PORT` | `3000` | Порт, целое число от 1 до 65535 |
 | `HOST` | `127.0.0.1` | Адрес, на котором слушает сервер (`0.0.0.0` для Docker) |
+| `DB_HOST` | `localhost` | Адрес MySQL, в `.env.example` `127.0.0.1` |
+| `DB_PORT` | `3306` | Порт MySQL на твоей машине |
+| `MYSQL_DATABASE` | нет | Имя базы (`seo_crawler`) |
+| `MYSQL_USER` | нет | Пользователь базы |
+| `MYSQL_PASSWORD` | нет | Пароль пользователя |
+| `MYSQL_ROOT_PASSWORD` | нет | Пароль root, нужен только контейнеру |
 
-Неверные значения приводят к понятной ошибке и завершению с кодом 1.
+Неверные значения `PORT` и `HOST` приводят к понятной ошибке и завершению с
+кодом 1.
+
+## База данных
+
+MySQL 8.4 запускается в Docker Compose. Данные лежат в томе `mysql_data` и
+переживают пересоздание контейнера.
+
+```bash
+cp .env.example .env                    # задай пароли в .env
+docker compose up -d                    # запустить MySQL в фоне
+docker compose ps                       # ждём статус healthy
+node --env-file=.env src/db/ping.ts     # проверка подключения: [ { ok: 1 } ]
+```
+
+Порт `3306` открыт только на `127.0.0.1`. `docker compose down` останавливает
+и удаляет контейнер, данные сохраняются. `docker compose down -v` удаляет
+ещё и том вместе с данными.
+
+`MYSQL_DATABASE`, `MYSQL_USER` и пароли применяются при первом запуске с
+пустым томом. Чтобы поменять их позже, том нужно пересоздать (`down -v`).
 
 ## Остановка
 
@@ -127,14 +155,19 @@ curl -i -X POST localhost:3000/sites \
 | `npm test` | запускает тесты (Vitest) один раз |
 | `npm run typecheck` | проверяет типы, включая тесты |
 | `npm run lint` | запускает ESLint с проверкой типов |
+| `node --env-file=.env src/db/ping.ts` | проверяет подключение к MySQL (`SELECT 1`) |
 
 ## Структура
 
 ```
+docker-compose.yml   # MySQL 8.4, том, healthcheck
+.env.example         # шаблон переменных окружения (копируется в .env)
 src/
   app.ts        # buildApp(deps): собирает Fastify и маршруты, порт не слушает
   server.ts     # точка входа: собирает зависимости, читает PORT и HOST, запускает и останавливает сервер
   app.test.ts   # тесты API через app.inject, без сети
+  db/
+    ping.ts                          # проверка подключения к MySQL
   sites/
     site-repository.ts               # контракт: тип Site и интерфейс SiteRepository
     in-memory-site-repository.ts     # реализация контракта на Map
@@ -149,4 +182,5 @@ src/
 
 ## Планы
 
-Единый формат ошибок, MySQL, Redis, BullMQ, Docker.
+Миграции и таблицы `sites`, `runs`, `pages`, `links`, репозиторий на MySQL,
+единый формат ошибок, Redis, BullMQ, Docker Compose для самого приложения.
