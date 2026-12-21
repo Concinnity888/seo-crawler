@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS links (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  page_id BIGINT UNSIGNED NOT NULL,
+  to_url VARCHAR(766) NOT NULL,
+  FOREIGN KEY (page_id) REFERENCES pages (id) ON DELETE CASCADE,
+  UNIQUE KEY uq_links_page_to (page_id, to_url)
+);
