@@ -1,4 +1,5 @@
 import type { Connection, RowDataPacket } from 'mysql2/promise';
+import { readdir } from 'node:fs/promises';
 
 export async function ensureMigrationsTable(connection: Connection): Promise<void> {
   await connection.execute(`
@@ -15,4 +16,10 @@ export async function getAppliedMigrations(connection: Connection): Promise<stri
   `);
 
   return rows.map((row) => String(row.name));
+}
+
+export async function listMigrationFiles(dir: string): Promise<string[]> {
+  const names = await readdir(dir);
+
+  return names.filter((name) => name.endsWith('.sql')).sort();
 }
