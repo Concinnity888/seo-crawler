@@ -1,5 +1,6 @@
 import type { Connection, RowDataPacket } from 'mysql2/promise';
-import { readdir } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 export async function ensureMigrationsTable(connection: Connection): Promise<void> {
   await connection.execute(`
@@ -28,4 +29,21 @@ export function pickPending(fileNames: string[], appliedNames: string[]): string
   const appliedSet = new Set(appliedNames);
 
   return fileNames.filter((name) => !appliedSet.has(name));
+}
+
+export async function runMigrations(connection: Connection, dir: string): Promise<void> {
+  await ensureMigrationsTable(connection);
+  const appliedNames = await getAppliedMigrations(connection);
+  const fileNames = await listMigrationFiles(dir);
+  const pendingNames = pickPending(fileNames, appliedNames);
+
+  for (const migrationName of pendingNames) {
+    console.log(`applying ${migrationName}`);
+    const filePath = join(dir, migrationName);
+    const sql = await readFile(filePath, { encoding: 'utf8' });
+    await connection.query(sql);
+    await connection.query(`
+      INSERT INTO schema_migrations (name) VALUES(?)
+    `, [migrationName]);
+  }
 }
