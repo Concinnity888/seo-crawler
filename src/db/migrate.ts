@@ -1,4 +1,4 @@
-import type { Connection } from 'mysql2/promise';
+import type { Connection, RowDataPacket } from 'mysql2/promise';
 
 export async function ensureMigrationsTable(connection: Connection): Promise<void> {
   await connection.execute(`
@@ -7,4 +7,12 @@ export async function ensureMigrationsTable(connection: Connection): Promise<voi
       applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
   `);
+}
+
+export async function getAppliedMigrations(connection: Connection): Promise<string[]> {
+  const [rows] = await connection.query<RowDataPacket[]>(`
+    SELECT name FROM schema_migrations
+  `);
+
+  return rows.map((row) => String(row.name));
 }
