@@ -23,3 +23,9 @@ export async function listMigrationFiles(dir: string): Promise<string[]> {
 
   return names.filter((name) => name.endsWith('.sql')).sort();
 }
+
+export function pickPending(fileNames: string[], appliedNames: string[]): string[] {
+  const appliedSet = new Set(appliedNames);
+
+  return fileNames.filter((name) => !appliedSet.has(name));
+}
