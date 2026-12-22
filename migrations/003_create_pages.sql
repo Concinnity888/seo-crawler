@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS pages (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  run_id BIGINT UNSIGNED NOT NULL,
+  url VARCHAR(766) NOT NULL,
+  status_code SMALLINT UNSIGNED,
+  title VARCHAR(512) NULL,
+  description VARCHAR(1024) NULL,
+  canonical VARCHAR(2048) NULL,
+  FOREIGN KEY (run_id) REFERENCES runs (id) ON DELETE CASCADE,
+  UNIQUE KEY uq_pages_run_url (run_id, url)
+);

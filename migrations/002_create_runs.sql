@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS runs (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  site_id BIGINT UNSIGNED NOT NULL,
+  status ENUM('queued', 'running', 'done', 'failed') NOT NULL DEFAULT 'queued',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  started_at TIMESTAMP NULL,
+  finished_at TIMESTAMP NULL,
+  FOREIGN KEY (site_id) REFERENCES sites (id) ON DELETE RESTRICT
+);
