@@ -57,4 +57,11 @@ describe('fetchPage', () => {
   test('rejects with TimeoutError when server does not respond', async () => {
     await expect(fetchPage(`${baseUrl}/silent`, 100)).rejects.toMatchObject({ name: 'TimeoutError' });
   });
+
+  test('returns location without following when redirect is manual', async () => {
+    const { status, location } = await fetchPage(`${baseUrl}/old`, 100, 'manual');
+
+    expect(status).toBe(302);
+    expect(location).toBe(`${baseUrl}/new`);
+  });
 });
